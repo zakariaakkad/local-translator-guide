@@ -58,3 +58,30 @@ After downloading the required models, stop external connectivity and verify the
 - [API documentation](https://docs.libretranslate.com/api/)
 
 This configuration is an untested reference example; verify it on your own machine.
+
+## Step-by-step validation and troubleshooting
+
+1. Choose a persistent model directory and an unused private service port. Back up the existing configuration before replacing an application.
+2. Start the service and inspect the startup logs until model initialization finishes.
+3. Query /languages to confirm source and target pairs rather than assuming all installed languages translate in every direction.
+4. Test a short neutral phrase in both directions. Check punctuation, Unicode and multiline input.
+5. Implement a frontend with source/target selectors, loading and error states, and a copy button. Disable submission for empty input and avoid placing credentials in browser code.
+6. Test offline operation with external connectivity disabled but the local network intact. Record the model and service versions for reproducibility.
+
+```sh
+docker compose ps
+docker compose logs --tail 100 translator
+curl -fsS http://127.0.0.1:5000/languages
+```
+
+| Problem | What to check |
+| --- | --- |
+| Connection refused | Service status, port mapping, local bind address and firewall. |
+| Models not loaded | Startup logs, model download completion, permissions and persistent storage. |
+| Unsupported language pair | Inspect available targets returned by /languages; install supported models. |
+| Slow translation | CPU/RAM limits, input size, worker count and concurrent requests. |
+| Browser CORS error | Use same-origin deployment or a narrowly scoped origin policy. |
+| HTTP 401/403 | Check configured authentication; never disable authentication just to solve remote access. |
+| HTTP 429 or timeout | Reduce concurrency, retry conservatively and review service limits. |
+
+Keep user text, API keys, private URLs and logs out of public repositories. Restore the previous app configuration if an update fails. This guide is a reference implementation, not a verified copy of the user's original translator.
