@@ -1,0 +1,14 @@
+services:
+  translator:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      LT_LOAD_ONLY: en,nl,fr
+      LT_CHAR_LIMIT: "5000"
+      LT_REQ_LIMIT: "30"
+    volumes:
+      - models:/home/libretranslate/.local/share
+volumes:
+  models:
